@@ -12,7 +12,7 @@ return ['fields'=>['ready'=>'text'], 'render'=>static function(array $v):string 
 </ol>
 <p>The sign-in page only works on installations with private storage and an origin configured.</p>
 <div class="buttons">$action
-<a href="https://github.com/kasun-oss/spring-framework/blob/main/docs/SECURITY.md">Security guide ↗</a></div>
+<a href="https://github.com/kasun-oss/sprig-framework/blob/main/docs/SECURITY.md">Security guide ↗</a></div>
 </section>
 HTML;
 }];

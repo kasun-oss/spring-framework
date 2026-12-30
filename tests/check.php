@@ -48,7 +48,7 @@ check(substr_count($html['/'],'class="card"')===6,'Six examples');
 foreach ($html as $path=>$page) {
     preg_match_all('~(?:href|action|src)="([^"]+)"~',$page,$links);
     foreach ($links[1] as $link) {
-        if (str_starts_with($link,'https://github.com/kasun-oss/spring-framework')) continue;
+        if (str_starts_with($link,'https://github.com/kasun-oss/sprig-framework')) continue;
         [$target,$fragment]=array_pad(explode('#',$link,2),2,'');
         $base = $path === '/' ? './' : '../';
         if ($target === './' || $target==='') $url = $path;

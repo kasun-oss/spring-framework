@@ -48,6 +48,6 @@ CODE,
     return <<<HTML
     <a class="back" href="../#examples">← All examples</a>
     <h1>$title</h1><p>$copy</p>
-    <details><summary>View code · $file</summary><pre><code>$source</code></pre><a href="https://github.com/kasun-oss/spring-framework/blob/main/$file">Full source on GitHub ↗</a></details>
+    <details><summary>View code · $file</summary><pre><code>$source</code></pre><a href="https://github.com/kasun-oss/sprig-framework/blob/main/$file">Full source on GitHub ↗</a></details>
     HTML;
 }];

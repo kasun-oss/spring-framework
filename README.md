@@ -1,5 +1,5 @@
 # Sprig 0.2.0 · PHP websites with a static default
-Sprig is the framework name. Its GitHub repository is called spring-framework. Use PHP 8.2 or later.
+Sprig requires PHP 8.2 or later.
 
 | Your goal | Start here |
 | --- | --- |
@@ -13,8 +13,8 @@ Sprig is the framework name. Its GitHub repository is called spring-framework. U
 ## Quick start
 
 ```sh
-git clone https://github.com/kasun-oss/spring-framework.git
-cd spring-framework
+git clone https://github.com/kasun-oss/sprig-framework.git
+cd sprig-framework
 php sprig test
 php sprig serve 8091
 ```
