@@ -1,0 +1,13 @@
+{
+    "name": "kasun-oss/spring-framework",
+    "description": "Sprig static websites and optional private applications",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "ext-sodium": "*",
+        "ext-fileinfo": "*",
+        "ext-pdo_sqlite": "*",
+        "pragmarx/google2fa": "^9.0"
+    },
+    "config": {"platform": {"php": "8.2.0"}, "allow-plugins": false}
+}

@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+namespace Sprig;
+require __DIR__ . '/core/site.php';
+chdir(__DIR__);
+set_exception_handler(static function (\Throwable $error) {
+    fwrite(STDERR, "Sprig — " . $error->getMessage() . PHP_EOL);
+    exit(1);
+});
+set_error_handler(static function ($severity, $message) {
+    throw new \RuntimeException($message);
+});
+
+function plan(): array {
+    $map = ['layout'=>'layout.php','css'=>'assets/site.css','blocks'=>[], 'routes'=>[]];
+    foreach (files('blocks') as $name => $file) {
+        $spec = require $file;
+        $map['blocks'][$name] = ['source'=>"blocks/$name.php",'fields'=>$spec['fields']];
+    }
+    if (is_file('security/actions.php')) {
+        require_once 'security/policy.php';
+        require_once 'security/actions.php';
+        $map['private']=['path'=>'/app/','entry'=>'security/web.php',
+            'actions'=>Security\ACTIONS,'grants'=>Security\GRANTS];
+    }
+    $html = $live = [];
+    foreach (['pages','live'] as $dir) {
+        foreach (files($dir) as $name => $file) {
+            $path = $name === 'home' ? '/' : "/$name/";
+            if ($path==='/app/' || isset($map['routes'][$path])) throw new \RuntimeException("Duplicate $path");
+            $page = require $file;
+            if ($dir === 'live') {
+                $live[$path] = $name;
+                $page = $page([]);
+            }
+            $output = render($page, $path);
+            if ($dir === 'pages') $html[$path] = $output;
+            $map['routes'][$path] = ['source'=>"$dir/$name.php",'mode'=>$dir === 'live' ? 'GET' : 'static',
+                'blocks'=>array_column($page['blocks'],0),'bytes'=>strlen($output)];
+        }
+    }
+    if (!isset($html['/'])) throw new \RuntimeException('Static home.php required');
+    $css = filesize('assets/site.css');
+    foreach ($map['routes'] as $path => &$route) {
+        $route['html_plus_css'] = $css + $route['bytes'];
+        if ($route['html_plus_css'] > 51200) {
+            throw new \RuntimeException("$path exceeds the 50 KiB HTML + CSS budget");
+        }
+    }
+    return [$map,$html,$live];
+}
+
+function put(string $file, string $data): void {
+    if (file_put_contents($file,$data) !== strlen($data)) throw new \RuntimeException("Write failed: $file");
+}
+
+function build(): void {
+    [$map,$html,$live] = plan();
+    $stage = '.build-' . bin2hex(random_bytes(6));
+    mkdir($stage);
+    foreach ($html as $path=>$body) {
+        if ($path !== '/') mkdir($stage . $path);
+        put($stage . $path . 'index.html',$body);
+    }
+    if (is_file('security/web.php')) {
+        mkdir("$stage/app");
+        put("$stage/app/index.php", "<?php if (!is_file(dirname(__DIR__,2).'/security/web.php')) {http_response_code(404);exit;} require dirname(__DIR__,2).'/security/web.php';\n");
+        copy('assets/workspace.css', "$stage/app/workspace.css");
+    }
+    copy('assets/site.css', "$stage/site.css");
+    put("$stage/routes.inc.php", "<?php return " . var_export($live,true) . ";\n");
+    put("$stage/index.php", "<?php require dirname(__DIR__) . '/core/request.php';\n");
+    foreach ($live as $path => $name) {
+        mkdir($stage . $path);
+        put($stage . $path . 'index.php', "<?php\n\$sprigRoute = " . var_export($path,true)
+            . ";\nrequire dirname(__DIR__, 2) . '/core/request.php';\n");
+    }
+    $rules = "Options -Indexes -MultiViews\nDirectoryIndex index.html index.php\nAcceptPathInfo Off\n";
+    $rules .= "<FilesMatch \"^(routes[.]inc[.]php|[.].*)$\">\nRequire all denied\n</FilesMatch>\n";
+    foreach (HEADERS as $key=>$value) $rules .= "Header always set $key \"$value\"\n";
+    put("$stage/.htaccess",$rules);
+    put("$stage/.sprig","generated\n");
+    $old = "$stage-old";
+    if (is_link('public')) throw new \RuntimeException('Refusing symlink');
+    if (is_dir('public')) {
+        if (!is_file('public/.sprig')) throw new \RuntimeException('Unmanaged public directory');
+        rename('public',$old);
+    }
+    try { rename($stage,'public'); }
+    catch (\Throwable $e) {
+        if (is_dir($old)) rename($old,'public');
+        throw $e;
+    }
+    if (is_dir($old)) {
+        $tree = new \RecursiveDirectoryIterator($old, \FilesystemIterator::SKIP_DOTS);
+        foreach (new \RecursiveIteratorIterator($tree, \RecursiveIteratorIterator::CHILD_FIRST) as $item) {
+            if ($item->isLink() || !$item->isDir()) unlink($item->getPathname());
+            else rmdir($item->getPathname());
+        }
+        rmdir($old);
+    }
+    echo count($html)." static, ".count($live)." live. Built public/\n";
+}
+
+switch ($argv[1] ?? '') {
+    case 'security': require 'security/cli.php'; break;
+    case 'map': echo json_encode(plan()[0], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n"; break;
+    case 'new':
+        $name = slug($argv[2] ?? '');
+        if ($name==='app' || file_exists("pages/$name.php") || file_exists("live/$name.php")) throw new \RuntimeException('Route taken');
+        $handle = fopen("pages/$name.php",'x');
+        fwrite($handle, "<?php\nreturn ['title'=>'$name', 'blocks'=>[\n    ['story', ['heading'=>'$name', 'body'=>'Start writing here.']],\n]];\n");
+        fclose($handle);
+        echo "Created pages/$name.php\n"; break;
+    case 'build': build(); break;
+    case 'serve':
+        build();
+        $port = filter_var($argv[2] ?? 8080, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1024,'max_range'=>65535]]);
+        if (!$port) throw new \InvalidArgumentException('Use a port from 1024 to 65535');
+        echo "Keep this terminal open. Once started, open http://127.0.0.1:$port/\n";
+        passthru(escapeshellarg(PHP_BINARY)." -S 127.0.0.1:$port -t public " . escapeshellarg(__DIR__.'/core/preview.php'),$code);
+        if ($code) fwrite(STDERR, "Startup failed. For a busy port try php sprig serve 8091. For an offline preview open Preview.html.\n");
+        exit($code);
+    case 'test': require 'tests/check.php'; break;
+    default: echo "php sprig serve | build | new slug | map | test | security init\n";
+}

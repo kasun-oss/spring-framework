@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{background:#f7f5eb;color:#183d30;font:17px/1.5 system-ui,sans-serif;margin:0 auto;width:min(90%,1200px)}
+header,footer,nav,form div,output{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,3vw,40px)}
+header,footer{padding:24px 0;border-bottom:1px solid #bcc6b9}
+footer{border-top:1px solid #bcc6b9;border-bottom:0;font-size:.85rem}
+a{color:inherit;text-decoration:none}
+nav a:hover{text-decoration:underline}
+.brand{font:bold clamp(21px,3vw,34px) Georgia;letter-spacing:-1px}
+main{padding:clamp(36px,6vw,88px) 0;min-height:70vh}
+.hero{display:grid;grid-template-columns:1.07fr 1fr;gap:6%;align-items:center}
+small,b{font:12px monospace;text-transform:uppercase;letter-spacing:.1em}
+h1{font:normal clamp(55px,7.8vw,112px)/.96 Georgia;letter-spacing:-.06em;margin:28px 0}
+p{max-width:42ch;font-size:clamp(18px,1.6vw,22px);color:#405d50}
+.button,button{display:inline-block;background:#163f30;color:white;border:none;border-radius:40px;font:inherit;padding:15px 24px;cursor:pointer}
+.button{margin-top:14px}
+.button:hover,button:hover{background:#31694d}
+.print{aspect-ratio:1/1.06;background:radial-gradient(circle at 66% 27%,#ffb15f 0 16%,transparent 16.2%),#e5dec4;position:relative;overflow:hidden;border-radius:50% 50% 5px 5px}
+i{position:absolute;background:#38664d;width:50%;height:34%;border-radius:0 100%;left:0;bottom:0}
+i:nth-child(2){bottom:26%;background:#69945a}
+i:nth-child(3){bottom:52%;background:#9bb765}
+i:nth-child(n+4){left:50%;transform:scaleX(-1);background:#123f32}
+i:nth-child(5){bottom:26%;background:#28644b}
+i:nth-child(6){bottom:52%;height:20%;background:#548055}
+b{position:absolute;bottom:4%;left:5%;color:white}
+form{padding:28px;background:#e5ead8;max-width:570px;border-radius:14px}
+form div{margin:18px 0}
+input{font:inherit;border:1px solid #657765;padding:14px;width:40%;border-radius:8px}
+output{border-top:1px solid #aebda4;padding-top:18px;flex-wrap:wrap}
+@media(max-width:720px){.hero{display:flex;flex-direction:column;align-items:stretch;gap:36px}.print{width:min(100%,420px);align-self:center}nav,footer{font-size:14px}form{padding:18px}button{padding:15px}}

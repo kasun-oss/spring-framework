@@ -1,0 +1,11 @@
+/public/
+/.build-*/
+
+/vendor/
+/storage/
+.env*
+*.sqlite*
+*.key
+*.bak
+*.enc
+.DS_Store
