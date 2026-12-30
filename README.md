@@ -21,20 +21,28 @@ php sprig serve 8091
 
 Open [the local demo](http://127.0.0.1:8091/). Stop the server with Ctrl+C. The private workspace stays disabled until configured. Nothing in this repository connects to an existing hotel installation.
 
-## Quick preview
+## Try the showcase
 
-Double-click Preview.html after extraction. This is a standalone snapshot of the sample with a browser-side estimate. It needs no web server and does not update when editing PHP. For actual PHP use the instructions below.
+Use **Explore examples** on the homepage or open the routes below. Expand **View code** for a curated snippet and a link to the complete source. All forms in the public demos use GET, so keep personal information out of them.
 
-The package already includes public/. For MAMP, map the site document root to the extracted Sprig/public directory and select PHP 8.2 or later. Start Apache and visit the configured MAMP URL. Never serve the whole project. For local development with PHP CLI you can instead run php sprig serve 8091 and visit http://127.0.0.1:8091/ while that terminal is running. The default port is 8080. Open folder URLs with a trailing slash.
+| Example | Route | Try this |
+| --- | --- | --- |
+| Static pages | /studio/ | Inspect the repeated story blocks and generated HTML |
+| Live calculator | /quote/ | Enter 50 m² and check the LKR 40,000 result |
+| Input validation | /validate/ | Compare fern_12 with 9Fern |
+| Output escaping | /escape/ | Enter `<b>Fern</b>` and compare the text with its HTML encoding |
+| Role permissions | /roles/ | Compare member and admin access to audit |
+| Private workspace | /workspace/ | Follow the setup guide, then sign in to your own workspace |
 
+The public examples require no database or Composer installation. They use the policy definitions in security/policy.php. The shared workspace is disabled by default. No public demo credentials are provided.
 
-A starter for agency sites, landing pages, portfolios and small read-only tools. The Fieldwork sample is fictional. PHP 8.2+ is the target. Tested with PHP 8.5.7. Requires PHP CLI with standard extensions and passthru for serving. Static and read-only sites need no Composer packages, JavaScript tooling, account or database.
+Double-click Preview.html for an offline introduction. To run the actual examples, start the PHP server above. For MAMP run `php sprig build` first, point the document root at the generated public/ directory and use PHP 8.2+. Never serve the project root.
 
 ## Start
 
 From the extracted Sprig directory run `php sprig serve` and open http://127.0.0.1:8080/. Stop with Ctrl+C. If passthru is disabled, run `php sprig build` then `php -S 127.0.0.1:8080 -t public core/preview.php`. Use the preview server only for development.
 
-In a second terminal run `sh tests/smoke.sh` on macOS/Linux with curl. Run `php sprig build` after edits, then refresh. The server builds on startup. It has no file watcher.
+For port 8091 run `SPRIG_URL=http://127.0.0.1:8091 sh tests/smoke.sh` in a second terminal. For the default port use `sh tests/smoke.sh` on macOS/Linux with curl. Run `php sprig build` after edits, then refresh. The server builds on startup. It has no file watcher.
 
 ## Make your first site
 
@@ -47,12 +55,11 @@ return [
     'title' => 'Services',
     'blocks' => [
         ['story', ['heading'=>'Garden design', 'body'=>'From survey to planting.']],
-        ['meter', ['area'=>'20', 'total'=>'LKR 16,000']],
-    ],
+        ],
 ];
 ```
 
-The meter submits to the live example. Replace the second row with any compatible block, or remove it. The list works like a small ACF Flexible Content layout stored in Git. Pages are trusted PHP. Never let visitors upload or edit them.
+The calculator form submits to the current page. Use the story block alone for a static page. Replace the second row with any compatible block, or remove it. The list works like a small ACF Flexible Content layout stored in Git. Pages are trusted PHP. Never let visitors upload or edit them.
 
 Run `php sprig map` before an AI-assisted change. Give the assistant AGENTS.md and the map, then the files named for the target route. Example prompt — “Add a services page using existing blocks, link it in the header, run tests and report the byte change.” No generated index to maintain.
 
@@ -66,7 +73,7 @@ Run `php sprig map` before an AI-assisted change. Give the assistant AGENTS.md a
 
 ## Apache deployment checklist
 
-1. Build in a fresh release directory. Deploy public/, core/, blocks/, live/ and layout.php together. Set the domain document root to **public/** only. Keep all other files outside it. A subfolder works too when mapped to public/. Use trailing slashes. Never expose the project root. Include the generated .htaccess.
+1. Build in a fresh release directory. Deploy public/, core/, blocks/, live/, security/ and layout.php together. Include vendor/ for private applications. Set the domain document root to **public/** only. Keep all other files outside it. A subfolder works too when mapped to public/. Use trailing slashes. Never expose the project root. Include the generated .htaccess.
 2. Apache 2.4 needs mod_headers, DirectoryIndex and permission for the generated overrides. Ensure PHP execution is configured for index.php. On other servers configure equivalent headers and routing explicitly. Use index.html followed by index.php as directory indexes. Return 404 for missing paths. No URL rewriting is needed. Disable directory listings. Avoid caching live responses.
 3. Use a patched PHP release, HTTPS, display_errors off, private error logs, read-only deployed files and server request limits. Deny direct access to dotfiles and routes.inc.php. Verify headers on static and live pages, CSS loading, 404s, bad input and method rejection in staging. Switch releases only after checks. No hosting configuration has been tested here.
 4. If using private applications, follow the [application deployment checklist](docs/SECURITY.md#deploy) before enabling access. Sprig has not had an independent security audit.

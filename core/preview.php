@@ -9,6 +9,7 @@ if ($uri==='/app/workspace.css' && in_array($_SERVER['REQUEST_METHOD'],['GET','H
     return;
 }
 if (in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true)) {
+    if ($uri === "/sprig.svg") { header("Content-Type: image/svg+xml"); readfile(ROOT."/public/sprig.svg"); return; }
     if ($uri === '/site.css') { header('Content-Type: text/css; charset=UTF-8'); readfile(ROOT . '/public/site.css'); return; }
     if (preg_match('~^/(?:[a-z][a-z0-9-]*/)?$~D', $uri)
         && is_file($file = ROOT . '/public' . $uri . 'index.html')) {

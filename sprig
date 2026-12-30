@@ -67,6 +67,7 @@ function build(): void {
         put("$stage/app/index.php", "<?php if (!is_file(dirname(__DIR__,2).'/security/web.php')) {http_response_code(404);exit;} require dirname(__DIR__,2).'/security/web.php';\n");
         copy('assets/workspace.css', "$stage/app/workspace.css");
     }
+    copy("assets/sprig.svg", "$stage/sprig.svg");
     copy('assets/site.css', "$stage/site.css");
     put("$stage/routes.inc.php", "<?php return " . var_export($live,true) . ";\n");
     put("$stage/index.php", "<?php require dirname(__DIR__) . '/core/request.php';\n");

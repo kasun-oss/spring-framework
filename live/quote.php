@@ -8,7 +8,7 @@ return static function (array $query): array {
     return [
         'title'=>'Design estimate',
         'blocks'=>[
-            ['story', ['heading'=>'Plan your garden.', 'body'=>'Sample design fee of LKR 800 per square metre. Plants and installation are separate.']],
+            ['demo',['name'=>'quote']],
             ['meter', ['area'=>$area, 'total'=>'LKR ' . number_format(800 * (int)$area)]],
         ],
     ];

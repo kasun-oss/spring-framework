@@ -2,6 +2,12 @@
 declare(strict_types=1);
 namespace Sprig\Security;
 
+use DomainException;
+
+function requireValid(bool $ok, string $message='Invalid input'): void {
+    if (!$ok) throw new DomainException($message);
+}
+
 // Only these columns may be read or filtered by Store::find().
 const TABLES=[
     'users'=>['id','login','role'],
